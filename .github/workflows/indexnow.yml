@@ -1,0 +1,33 @@
+name: IndexNow
+on:
+  push:
+    branches: [main]
+    paths: ['**.html']
+permissions:
+  contents: read
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        run: |
+          git clone -q --depth 20 https://github.com/${GITHUB_REPOSITORY}.git site
+      - name: Notify Yandex about changed pages
+        working-directory: site
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          sleep 150
+          git cat-file -e "$BEFORE" 2>/dev/null || BEFORE=HEAD~1
+          git diff --name-only --diff-filter=AM "$BEFORE" HEAD -- '*.html' \
+            | grep -vE '^(admin/|404|home|privacy|google|yandex_)' > changed.txt || true
+          [ -s changed.txt ] || { echo "нет изменённых страниц"; exit 0; }
+          python3 - <<'PY'
+          import json, urllib.request
+          key = "3f2c1db45514af889dbdcaa49dcbb630"
+          urls = ["https://al-e.net/" + ("" if p == "index.html" else p) for p in open("changed.txt").read().split()]
+          body = json.dumps({"host": "al-e.net", "key": key, "urlList": urls}).encode()
+          req = urllib.request.Request("https://yandex.com/indexnow", data=body,
+                                       headers={"Content-Type": "application/json; charset=utf-8"})
+          print(len(urls), urllib.request.urlopen(req, timeout=30).status)
+          PY
