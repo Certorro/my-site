@@ -24,7 +24,7 @@
   <!-- Fonts — non-blocking -->
   <link rel="stylesheet" href="fonts/fonts.css?v=8a7b531bf9">
 
-  <link rel="stylesheet" href="css/style.css?v=aa9e1e93a3">
+  <link rel="stylesheet" href="css/style.css?v=6b2b042f7a">
 
   <!-- JSON-LD Structured Data -->
   <script type="application/ld+json">
@@ -213,35 +213,15 @@
       <figcaption class="hero-quote-attr">Франсуа Этьен Молло&nbsp;·&nbsp;1794–1870</figcaption>
     </figure>
 
-    <form class="intake" id="heroIntake" novalidate>
+    <div class="intake" id="heroIntake">
       <div class="intake-eyebrow">Первичная консультация</div>
       <h2 class="intake-title">Расскажите, что произошло</h2>
       <p class="intake-lede">Чтобы понять правовую природу вопроса и варианты действий. Никаких обещаний до изучения документов.</p>
-      <div class="intake-form">
-        <label class="sr-only" for="intakeName">Имя</label>
-        <input type="text" id="intakeName" name="name" placeholder="Имя" autocomplete="name" required>
-        <label class="sr-only" for="intakePhone">Телефон</label>
-        <input type="tel" id="intakePhone" name="phone" placeholder="Телефон" autocomplete="tel" required>
-        <label class="sr-only" for="intakeTopic">Суть вопроса</label>
-        <select id="intakeTopic" name="topic">
-          <option value="">Суть вопроса</option>
-          <option>Уголовное дело</option>
-          <option>Арбитраж или банкротство</option>
-          <option>Недвижимость</option>
-          <option>Наследство</option>
-          <option>Семейное дело</option>
-          <option>Другое</option>
-        </select>
-        <label class="intake-consent" for="intakeConsent">
-          <input type="checkbox" id="intakeConsent" name="consent" required>
-          <span>Даю согласие на обработку персональных данных в соответствии с&nbsp;<a href="privacy.html" target="_blank" rel="noopener">Политикой конфиденциальности</a> (152-ФЗ)</span>
-        </label>
-        <button class="btn btn--gold" type="submit" id="intakeSubmit">Отправить заявку</button>
-      </div>
-      <p class="intake-status" id="intakeStatus" role="status" aria-live="polite" hidden></p>
+      <iframe class="ya-form" name="ya-form-6b2bf2f5b9e5ca50091f7a7b" src="https://forms.yandex.ru/u/6b2bf2f5b9e5ca50091f7a7b?iframe=1&amp;theme=dark" title="Форма заявки на консультацию" style="height:780px"></iframe>
+      <noscript><p>Форма не загрузилась? Позвоните: <a href="tel:+79169286505">+7 (916) 928-65-05</a></p></noscript>
       <p class="intake-note">Перезвоним в течение 2 часов в рабочий день</p>
       <p class="intake-note">Всё, что вы расскажете, защищено адвокатской тайной</p>
-    </form>
+    </div>
 
     <div class="urgent">
       <div>
@@ -727,7 +707,7 @@
 </footer>
 <!-- AE:FOOTER:END -->
 
-<script src="js/script.js?v=f413f245a3"></script>
+<script src="js/script.js?v=6e39e9e7e0"></script>
 
 <script>
 

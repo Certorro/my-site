@@ -316,123 +316,30 @@ function initHeader() {
   });
 }
 
-/* ===== GOOGLE SHEETS ENDPOINT =====
- * Шаг 1: Создайте Google Sheet (любое имя).
- * Шаг 2: Extensions → Apps Script → вставьте код:
+/* ===== ФОРМА ЗАЯВКИ (Яндекс Формы) =====
+ * Заявки принимает форма Яндекса: ответы хранятся в кабинете Яндекс Форм,
+ * копия уходит на post@al-e.net. Форма встроена как iframe, поэтому данные
+ * посетителя не проходят через код сайта.
  *
- *   function doPost(e) {
- *     var p = e.parameter;
- *     SpreadsheetApp.getActiveSpreadsheet().getActiveSheet()
- *       .appendRow([p.timestamp, p.name, p.phone, p.email, p.subject, p.message]);
- *     return ContentService.createTextResponse('OK');
- *   }
- *
- * Шаг 3: Deploy → New deployment → Web App → Execute as: Me → Who has access: Anyone → Deploy.
- * Шаг 4: Скопируйте URL сюда:
+ * Форма сообщает странице две вещи: свою высоту и факт отправки.
+ * Цель в Метрике засчитывается только по подтверждённой отправке.
  */
-const GOOGLE_SHEET_URL = 'https://script.google.com/macros/s/AKfycbwVMOdlCCm25uNf74ihEEQsZ3ARaGEnSF0thVSKkFxpOtYvd5j60bj4jc8Qwu2146JV/exec';
-
-/* ===== CONTACT FORM ===== */
-function showFieldError(id, msg) {
-  const el = document.getElementById(id);
-  if (!el) return;
-  el.textContent = msg;
-  el.style.display = msg ? 'block' : 'none';
-  const input = document.getElementById(id.replace('-error', ''));
-  if (input) input.setAttribute('aria-invalid', msg ? 'true' : 'false');
-}
-
-function validateContactForm(form) {
-  let valid = true;
-  const name = form.querySelector('#name');
-  const phone = form.querySelector('#phone');
-  const consent = form.querySelector('#consent');
-
-  if (!name || name.value.trim().length < 2) {
-    showFieldError('name-error', 'Введите ваше имя (минимум 2 символа)');
-    valid = false;
-  } else {
-    showFieldError('name-error', '');
-  }
-
-  const digits = phone ? phone.value.replace(/\D/g, '') : '';
-  if (digits.length < 10) {
-    showFieldError('phone-error', 'Введите номер телефона (10+ цифр)');
-    valid = false;
-  } else {
-    showFieldError('phone-error', '');
-  }
-
-  if (consent && !consent.checked) {
-    showFieldError('consent-error', 'Необходимо согласие на обработку данных');
-    valid = false;
-  } else {
-    showFieldError('consent-error', '');
-  }
-
-  if (!valid) {
-    const firstErr = form.querySelector('[aria-invalid="true"]');
-    if (firstErr) firstErr.focus();
-  }
-  return valid;
-}
-
-function initContactForm() {
-  const form     = document.getElementById('contactForm');
-  const modal    = document.getElementById('successModal');
-  const closeBtn = document.getElementById('modalCloseBtn');
-  const closeX   = document.getElementById('modalClose');
-  const submitBtn = document.getElementById('submitBtn');
-  if (!form) return;
-
-  /* Clear errors on input */
-  ['name', 'phone'].forEach(id => {
-    const input = form.querySelector('#' + id);
-    if (input) input.addEventListener('input', () => showFieldError(id + '-error', ''));
-  });
-
-  form.addEventListener('submit', e => {
-    e.preventDefault();
-    if (!validateContactForm(form)) return;
-    if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Отправляется…'; }
-
-    function onSuccess() {
-      if (modal) modal.classList.add('open');
-      if (typeof ym !== 'undefined') ym(109534459, 'reachGoal', 'contact_form_submit');
-      form.reset();
-      ['name-error', 'phone-error', 'consent-error'].forEach(id => showFieldError(id, ''));
-      form.querySelectorAll('[aria-invalid]').forEach(el => el.removeAttribute('aria-invalid'));
-      if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'Отправить заявку'; }
+function initYandexForm() {
+  const frame = document.querySelector('iframe[name^="ya-form-"]');
+  if (!frame) return;
+  window.addEventListener('message', e => {
+    if (e.origin !== 'https://forms.yandex.ru' || e.source !== frame.contentWindow) return;
+    let data = e.data;
+    if (typeof data === 'string') {
+      try { data = JSON.parse(data); } catch (_) { return; }
     }
-
-    if (GOOGLE_SHEET_URL) {
-      const body = new URLSearchParams({
-        timestamp: new Date().toISOString(),
-        name:    form.querySelector('#name').value.trim(),
-        phone:   form.querySelector('#phone').value.trim(),
-        email:   form.querySelector('#email').value.trim(),
-        subject: form.querySelector('#subject').value,
-        message: form.querySelector('#message').value.trim()
-      });
-      fetch(GOOGLE_SHEET_URL, {
-        method: 'POST',
-        mode: 'no-cors',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: body.toString()
-      }).catch(() => {}).finally(onSuccess);
-    } else {
-      setTimeout(onSuccess, 400);
+    if (!data || data.name !== frame.name) return;
+    const height = Number(data['iframe-height']);
+    if (height > 0 && height < 5000) frame.style.height = height + 'px';
+    if (data.message === 'sent' && typeof ym !== 'undefined') {
+      ym(109534459, 'reachGoal', 'contact_form_submit');
     }
   });
-
-  const closeModal = () => {
-    if (modal) modal.classList.remove('open');
-    if (submitBtn) submitBtn.focus();
-  };
-  closeBtn?.addEventListener('click', closeModal);
-  closeX?.addEventListener('click', closeModal);
-  modal?.addEventListener('click', e => { if (e.target === modal) closeModal(); });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && modal?.classList.contains('open')) closeModal(); });
 }
 
 /* ===== MOUSE PARALLAX — all .grid-bg elements ===== */
@@ -478,91 +385,6 @@ function initRipple() {
 }
 
 
-/* ===== ФОРМА ПЕРВОГО ЭКРАНА =====
- * Отдельная короткая форма (имя, телефон, тема) — три поля вместо семи,
- * остальное выясняется по телефону.
- *
- * Ограничение, которое надо знать: эндпоинт Apps Script отвечает непрозрачно
- * (mode:'no-cors'), поэтому подтвердить запись в таблицу из браузера нельзя.
- * Но сетевой сбой fetch всё же отклоняет — его мы и показываем честно,
- * вместе с телефоном как запасным каналом. Полноценная проверка доставки
- * возможна только со своим обработчиком — это этап 0 плана.
- */
-function initHeroIntake() {
-  const form = document.getElementById('heroIntake');
-  if (!form) return;
-
-  const nameEl  = form.querySelector('#intakeName');
-  const phoneEl = form.querySelector('#intakePhone');
-  const topicEl = form.querySelector('#intakeTopic');
-  const consentEl = form.querySelector('#intakeConsent');
-  const btn     = form.querySelector('#intakeSubmit');
-  const status  = form.querySelector('#intakeStatus');
-
-  const say = (text, isError) => {
-    if (!status) return;
-    status.textContent = text;
-    status.hidden = false;
-    status.classList.toggle('intake-status--error', !!isError);
-  };
-
-  [nameEl, phoneEl, consentEl].forEach(el => el?.addEventListener('input', () => {
-    el.removeAttribute('aria-invalid');
-    if (status) status.hidden = true;
-  }));
-
-  form.addEventListener('submit', e => {
-    e.preventDefault();
-
-    const name  = (nameEl?.value  || '').trim();
-    const phone = (phoneEl?.value || '').trim();
-    const digits = phone.replace(/\D/g, '').length;
-
-    if (name.length < 2) {
-      nameEl?.setAttribute('aria-invalid', 'true');
-      nameEl?.focus();
-      return say('Укажите имя — хотя бы два символа.', true);
-    }
-    if (digits < 10) {
-      phoneEl?.setAttribute('aria-invalid', 'true');
-      phoneEl?.focus();
-      return say('Укажите телефон, чтобы мы могли перезвонить.', true);
-    }
-    if (consentEl && !consentEl.checked) {
-      consentEl.setAttribute('aria-invalid', 'true');
-      consentEl.focus();
-      return say('Отметьте согласие на обработку персональных данных.', true);
-    }
-
-    if (btn) { btn.disabled = true; btn.textContent = 'Отправляется…'; }
-
-    const body = new URLSearchParams({
-      timestamp: new Date().toISOString(),
-      name, phone, email: '',
-      subject: topicEl?.value || 'Первичная консультация (первый экран)',
-      message: 'Заявка с первого экрана'
-    });
-
-    fetch(GOOGLE_SHEET_URL, {
-      method: 'POST',
-      mode: 'no-cors',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: body.toString()
-    })
-      .then(() => {
-        say('Заявка отправлена. Перезвоним в течение 2 часов в рабочий день.', false);
-        if (typeof ym !== 'undefined') ym(109534459, 'reachGoal', 'contact_form_submit');
-        form.reset();
-      })
-      .catch(() => {
-        say('Не удалось отправить — проверьте соединение или позвоните: +7 (916) 928-65-05.', true);
-      })
-      .finally(() => {
-        if (btn) { btn.disabled = false; btn.textContent = 'Отправить заявку'; }
-      });
-  });
-}
-
 /* ===== INIT ===== */
 document.addEventListener('DOMContentLoaded', async () => {
   const page = window.location.pathname.split('/').pop() || 'index.html';
@@ -574,6 +396,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     localStorage.setItem(key, (parseInt(localStorage.getItem(key) || '0') + 1));
   }
 
+  initYandexForm();
   initHeader();
   setActiveNav();
   initParallax();
@@ -590,9 +413,4 @@ document.addEventListener('DOMContentLoaded', async () => {
     await renderFullTeam();
   }
 
-  if (page === 'contact.html') {
-    initContactForm();
-  }
-
-  initHeroIntake();
 });

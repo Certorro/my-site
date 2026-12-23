@@ -1652,35 +1652,15 @@ html, body { overflow-x: hidden; }
   line-height: 1.12; letter-spacing: -.01em; color: var(--on-dark-strong); margin: 0;
 }
 .intake-lede { font-size: 14px; line-height: 1.65; color: var(--on-dark-secondary); margin-top: 12px; max-width: 420px; }
-.intake-form { display: flex; flex-direction: column; gap: 0; margin-top: 24px; border-top: var(--hair); }
-.intake-form input, .intake-form select {
-  width: 100%; background: none; border: 0; border-bottom: var(--hair);
-  border-radius: 0; padding: 15px 2px; font-family: var(--font-ui);
-  font-size: 15px; font-weight: 300; color: var(--on-dark); appearance: none;
-}
-.intake-form input::placeholder { color: var(--on-dark-mute); }
-.intake-form select { color: var(--on-dark-secondary); }
-.intake-form select option { color: var(--ink); background: var(--paper); }
-.intake-form :focus-visible { outline: none; border-bottom-color: var(--gold); }
-.intake-form input[aria-invalid="true"] { border-bottom-color: #e0857c; }
-.intake-form button { width: 100%; margin-top: 22px; padding: 19px 26px; font-size: 12px; letter-spacing: .18em; }
+/* Форма Яндекса: фон бланка совпадает с фоном её тёмной темы */
+#heroIntake { background: #0f0f0f; }
+.ya-form { display: block; width: 100%; border: 0; margin: 22px 0 18px; }
 .intake-note {
   display: flex; align-items: center; gap: 10px; margin-top: 14px;
   font-size: 12.5px; line-height: 1.5; color: var(--on-dark-secondary);
 }
 .intake-note + .intake-note { margin-top: 7px; }
 .intake-note::before { content: ""; width: 3px; height: 3px; border-radius: 50%; background: var(--gold); flex-shrink: 0; }
-.intake-consent {
-  display: flex; align-items: flex-start; gap: 10px; margin-top: 18px;
-  font-size: 12.5px; line-height: 1.55; color: var(--on-dark-secondary); cursor: pointer;
-}
-.intake-form .intake-consent input {
-  width: 16px; height: 16px; padding: 0; margin: 2px 0 0; flex-shrink: 0;
-  border: 0; appearance: auto; accent-color: var(--gold-on-dark); cursor: pointer;
-}
-.intake-consent a { color: var(--gold-on-dark); text-decoration: underline; }
-.intake-status { margin-top: 16px; font-size: 13px; line-height: 1.5; color: var(--on-dark); }
-.intake-status--error { color: #f0a49b; }
 
 /* ── Срочный путь отдельно от формы ────────────────────────────────── */
 .urgent {
@@ -2303,7 +2283,7 @@ html { font-size: clamp(1rem, 0.625rem + 0.5vw, 1.15rem); }
   .case-lawyer-more, .contact-value a, .footer-legal a, .cookie-more, .cookie-manage-btn {
     display: inline-flex; align-items: center; min-height: 24px;
   }
-  .consent-row input[type="checkbox"], .intake-form .intake-consent input { width: 22px; height: 22px; }
+  .consent-row input[type="checkbox"] { width: 22px; height: 22px; }
 }
 
 /* Ссылки «По теме» в конце статьи */
