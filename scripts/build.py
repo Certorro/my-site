@@ -160,16 +160,22 @@ def phone_icon(size):
     )
 
 
+def nav_href(r, page):
+    # Главная — всегда корень сайта: ссылки на index.html Яндекс индексирует
+    # как неканонический дубль https://al-e.net/
+    return "/" if page == "index.html" else f"{r}{page}"
+
+
 def render_header(r, active, phone_text):
     links = []
     for href, label in NAV_ITEMS:
         cls = ' class="nav-active"' if href == active else ""
-        links.append(f'        <a href="{r}{href}"{cls}>{label}</a>')
+        links.append(f'        <a href="{nav_href(r, href)}"{cls}>{label}</a>')
     nav = "\n".join(links)
     cta_cls = "nav-cta nav-active" if active == "contact.html" else "nav-cta"
     return f"""<header id="header">
   <div class="container header-inner">
-    <a href="{r}index.html" class="logo">
+    <a href="/" class="logo">
       <img src="{r}logo.png" alt="" class="logo-mark" aria-hidden="true" width="68" height="68">
       <div class="logo-text">
         <span class="logo-name">Альтер-Эго</span>
@@ -826,6 +832,47 @@ def og_tags(rel):
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">"""
 
 
+RELATED = {
+    # slug статьи → разделы сайта, где тема раскрыта подробно
+    "zashhita-prav-podozrevaemogo": ["zaderzhanie", "mera-presecheniya"],
+    "prezumptsiya-nevinovnosti": ["zaderzhanie", "apellyaciya"],
+    "subsidiarnaya-otvetstvennost": ["ekonomicheskie"],
+    "advokatskaya-tayna": ["obysk", "zaderzhanie"],
+}
+RELATED_TITLES = {
+    "zaderzhanie": "Адвокат при задержании: сроки и порядок действий",
+    "obysk": "Адвокат при обыске: что делать",
+    "mera-presecheniya": "Мера пресечения: избрание и обжалование",
+    "ekonomicheskie": "Экономические преступления: защита бизнеса",
+    "apellyaciya": "Апелляция по уголовному делу: сроки и жалоба",
+}
+
+
+def set_related(page, a, r):
+    """Абзац «По теме» в конце текста статьи: ссылки на разделы практики."""
+    slugs = RELATED.get(a.get("slug"), [])
+    links = [(f"{r}ugolovnye-dela/{s}.html", RELATED_TITLES[s]) for s in slugs]
+    if a.get("category") == "Уголовное право":
+        links.append((f"{r}ugolovnye-dela.html", "Защита по уголовным делам в Москве"))
+    if not links:
+        links = [(f"{r}services.html", "Направления работы коллегии")]
+    items = "\n".join(f'        <li><a href="{h}">{esc(t)}</a></li>' for h, t in links)
+    start, end = "<!-- AE:RELATED:START -->", "<!-- AE:RELATED:END -->"
+    block = (f'{start}\n      <p class="article-related-title">По теме</p>\n'
+             f'      <ul class="article-related">\n{items}\n      </ul>\n{end}')
+    marked = re.compile(re.escape(start) + r".*?" + re.escape(end), re.S)
+    if marked.search(page):
+        return marked.sub(lambda _m: block, page, count=1)
+    # первая сборка: перед закрытием .article-full-body, за которым идут
+    # адвокат по делу, источники или кнопки
+    nxt = re.search(r'\n    (?:<!-- AE:ARTICLE_LAWYERS:START -->|<!-- AE:SOURCES:START -->'
+                    r'|<div style="margin-top:48px;padding-top:32px)', page)
+    pos = page.rfind("</div>", 0, nxt.start()) if nxt else -1
+    if pos < 0:
+        return page
+    return page[:pos].rstrip() + "\n" + block + "\n    " + page[pos:]
+
+
 def set_article_person_schema(page, a, by_slug):
     """
     Добавляет адвоката в разметку статьи как mentions, а не author.
@@ -957,6 +1004,7 @@ def build_pages(settings, lawyers, articles, year, versions, previews):
                     render_article_lawyers(article, by_slug, r), anchor,
                 )
                 page = set_article_person_schema(page, article, by_slug)
+                page = set_related(page, article, r)
 
         # Пререндер сеток
         if rel.name == "index.html" and depth == 0:

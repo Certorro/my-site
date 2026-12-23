@@ -2305,3 +2305,9 @@ html { font-size: clamp(1rem, 0.625rem + 0.5vw, 1.15rem); }
   }
   .consent-row input[type="checkbox"], .intake-form .intake-consent input { width: 22px; height: 22px; }
 }
+
+/* Ссылки «По теме» в конце статьи */
+.article-related-title { margin: 2rem 0 .5rem; font-weight: 500; }
+.article-related { margin: 0 0 1.25rem 1.2rem; }
+.article-related li { list-style: disc; margin: .35rem 0; }
+.article-related a { color: var(--gold); text-decoration: underline; text-underline-offset: 2px; }

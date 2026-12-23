@@ -408,7 +408,7 @@ def render(key, p, skeleton):
 {schema(p, url)}
   </script>
 """
-    crumbs = f'<a href="{r}index.html">Главная</a>\n      <span class="bc-sep">›</span>\n      '
+    crumbs = f'<a href="/">Главная</a>\n      <span class="bc-sep">›</span>\n      '
     if key == "hub":
         crumbs += '<span class="bc-current">Уголовные дела</span>'
     else:
