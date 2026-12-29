@@ -454,7 +454,7 @@ def render(key, p, skeleton):
     <div class="article-full-body practice-page">
       <p class="article-lead">{rich(p['lead'])}</p>
       <aside class="practice-call" aria-label="Связь с адвокатом">
-        <p>Позвоните и опишите ситуацию. Всё, что вы расскажете, защищено адвокатской тайной.</p>
+        <p>По срочному делу звоните <strong>в любое время</strong>, в том числе ночью и в выходные. Первая консультация бесплатная.</p>
         <a href="{TEL}" class="btn btn-gold">{PHONE}</a>
       </aside>
 {body}
