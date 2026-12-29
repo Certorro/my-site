@@ -453,6 +453,10 @@ def render(key, p, skeleton):
   <div class="container" style="position:relative;z-index:1">
     <div class="article-full-body practice-page">
       <p class="article-lead">{rich(p['lead'])}</p>
+      <aside class="practice-call" aria-label="Связь с адвокатом">
+        <p>Позвоните и опишите ситуацию. Всё, что вы расскажете, защищено адвокатской тайной.</p>
+        <a href="{TEL}" class="btn btn-gold">{PHONE}</a>
+      </aside>
 {body}
 {chr(10).join(extra)}
     </div>

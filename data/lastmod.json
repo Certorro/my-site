@@ -84,12 +84,12 @@
   "hash": "1df2a83d32a2"
  },
  "contact.html": {
-  "date": "2026-12-23",
-  "hash": "5d8a0a531e6c"
+  "date": "2026-12-29",
+  "hash": "5c54e87accac"
  },
  "index.html": {
-  "date": "2026-12-23",
-  "hash": "0778ecdc858a"
+  "date": "2026-12-29",
+  "hash": "59a8f4a763e9"
  },
  "services.html": {
   "date": "2026-11-02",
@@ -125,26 +125,26 @@
  },
  "ugolovnye-dela.html": {
   "date": "2026-12-29",
-  "hash": "54ea2bb9be10"
+  "hash": "e76095355c1e"
  },
  "ugolovnye-dela/apellyaciya.html": {
   "date": "2026-12-29",
-  "hash": "bd9a8e873dfb"
+  "hash": "7071651036e0"
  },
  "ugolovnye-dela/ekonomicheskie.html": {
   "date": "2026-12-29",
-  "hash": "a782d908173f"
+  "hash": "1df92ddbd124"
  },
  "ugolovnye-dela/mera-presecheniya.html": {
   "date": "2026-12-29",
-  "hash": "08acaab6abdb"
+  "hash": "690be750f345"
  },
  "ugolovnye-dela/obysk.html": {
   "date": "2026-12-29",
-  "hash": "1ce31b94bf73"
+  "hash": "619f99cb6020"
  },
  "ugolovnye-dela/zaderzhanie.html": {
   "date": "2026-12-29",
-  "hash": "fedbda6e65f0"
+  "hash": "0b8412dc0d28"
  }
 }
