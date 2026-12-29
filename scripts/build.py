@@ -230,7 +230,7 @@ def render_mobile_bar(r, phone_text):
   <a class="mobile-bar-btn mobile-bar-btn--icon" href="{TG_HREF}" target="_blank" rel="noopener" aria-label="Написать в Telegram">
     {TG_ICON}
   </a>
-  <a class="mobile-bar-btn" href="{r}contact.html">
+  <a class="mobile-bar-btn" href="{r}contact.html#zayavka">
     {MAIL_ICON}<span>Написать</span>
   </a>
 </div>"""
