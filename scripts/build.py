@@ -550,14 +550,27 @@ def render_sources(a, previews, r):
     </div>'''
 
 
-def lawyer_photo(l, r, placeholder_svg):
+def web_photo(photo):
+    """Сжатая WebP-копия снимка, если она лежит рядом с оригиналом.
+
+    Оригинал остаётся в data/lawyers.json: на него ссылается разметка Person.
+    """
+    webp = Path(photo).with_suffix(".webp")
+    if not photo.startswith(("http://", "https://", "/")) and (ROOT / webp).exists():
+        return webp.as_posix()
+    return photo
+
+
+def lawyer_photo(l, r, placeholder_svg, eager=False):
     photo = l.get("photo")
     if not photo:
         return placeholder_svg
+    photo = web_photo(photo)
+    loading = 'loading="eager" fetchpriority="high"' if eager else 'loading="lazy"'
     # В lawyers.json пути записаны от корня сайта.
     src = photo if photo.startswith(("http://", "https://", "/")) else f"{r}{photo}"
     return (
-        f'<img src="{esc(src)}" alt="{esc(l.get("name"))}" loading="lazy" '
+        f'<img src="{esc(src)}" alt="{esc(l.get("name"))}" {loading} '
         'width="400" height="500">'
     )
 
@@ -600,7 +613,7 @@ def lawyer_card(l, r=""):
       </div>"""
 
 
-def lawyer_full_card(l, r=""):
+def lawyer_full_card(l, r="", eager=False):
     """Развёрнутая карточка для team.html."""
     slug = l.get("slug")
     name = esc(l.get("name"))
@@ -614,7 +627,7 @@ def lawyer_full_card(l, r=""):
     if l.get("palata"):
         meta.append(f'<span><strong>Палата:</strong> {esc(l.get("palata"))}</span>')
     return f"""      <div class="lawyer-full-card fade-up">
-        <div class="lawyer-full-photo{' lawyer-full-photo--cutout' if l.get('photoCutout') else ''}">{lawyer_photo(l, r, FULL_PLACEHOLDER)}</div>
+        <div class="lawyer-full-photo{' lawyer-full-photo--cutout' if l.get('photoCutout') else ''}">{lawyer_photo(l, r, FULL_PLACEHOLDER, eager)}</div>
         <div class="lawyer-full-info">
           <h3>{name_html}</h3>
           <div class="lawyer-full-spec">{esc(l.get('specialization') or l.get('position'))}</div>
@@ -654,6 +667,7 @@ PROFILE_PLACEHOLDER = (
 def render_profile_photo(lawyer, r):
     photo = lawyer.get("photo")
     if photo:
+        photo = web_photo(photo)
         src = photo if photo.startswith(("http://", "https://", "/")) else f"{r}{photo}"
         inner = (
             f'<img src="{esc(src)}" alt="{esc(lawyer.get("name"))}" '
@@ -1122,7 +1136,7 @@ def fill_legal_outside_footer(page, settings):
 def render_team_full(lawyers, r):
     advocates = [l for l in lawyers if l.get("position") != "Партнёр"]
     partners = [l for l in lawyers if l.get("position") == "Партнёр"]
-    parts = [lawyer_full_card(l, r) for l in advocates]
+    parts = [lawyer_full_card(l, r, eager=(i == 0)) for i, l in enumerate(advocates)]
     if partners:
         parts.append(
             '      <div class="team-section-divider">'
