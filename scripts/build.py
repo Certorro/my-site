@@ -854,7 +854,7 @@ def og_tags(rel):
 RELATED = {
     # slug статьи → разделы сайта, где тема раскрыта подробно
     "zashhita-prav-podozrevaemogo": ["zaderzhanie", "mera-presecheniya"],
-    "prezumptsiya-nevinovnosti": ["zaderzhanie", "apellyaciya"],
+    "prezumptsiya-nevinovnosti": ["mera-presecheniya", "apellyaciya"],
     "subsidiarnaya-otvetstvennost": ["ekonomicheskie"],
     "advokatskaya-tayna": ["obysk", "zaderzhanie"],
 }

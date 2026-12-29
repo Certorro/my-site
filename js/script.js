@@ -22,7 +22,7 @@ function escHtml(str) {
 
 /* Версия данных проставляется scripts/build.py при публикации.
    Раньше здесь стоял Date.now(), из-за чего CDN-кеш не срабатывал ни разу. */
-const DATA_VERSION = '324bfc4bcc';
+const DATA_VERSION = '1acf68b487';
 
 async function loadData(key, jsonPath) {
   try {
