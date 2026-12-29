@@ -246,9 +246,14 @@ FOOTER_NAV = [
 
 FOOTER_PRACTICE = [
     ("ugolovnye-dela.html", "Уголовные дела"),
-    ("services.html", "Арбитраж"),
-    ("services.html", "Семейное право"),
-    ("services.html", "Недвижимость"),
+    ("ugolovnye-dela/zaderzhanie.html", "Задержание и допрос"),
+    ("ugolovnye-dela/obysk.html", "Обыск и изъятие"),
+    ("ugolovnye-dela/mera-presecheniya.html", "Мера пресечения и арест"),
+    ("ugolovnye-dela/ekonomicheskie.html", "Экономические преступления"),
+    ("ugolovnye-dela/apellyaciya.html", "Обжалование приговора"),
+    ("services.html#arbitration", "Арбитраж и банкротство"),
+    ("services.html#family", "Семейные дела"),
+    ("services.html#realty", "Недвижимость"),
     ("privacy.html", "Политика конфиденциальности"),
 ]
 
@@ -923,6 +928,55 @@ def set_person_subject_of(page, slug, articles):
     return pattern.sub(lambda _m: block + ',\n      "worksFor"', page, count=1)
 
 
+ORG_FULL = {
+    "@type": "Organization",
+    "@id": f"{SITE}/#organization",
+    "name": "Адвокатская коллегия «Альтер-Эго»",
+    "url": f"{SITE}/",
+}
+ORG_REF = re.compile(r'\{\s*"@id":\s*"' + re.escape(SITE) + r'/#organization"\s*\}')
+
+
+def expand_org_refs(page, rel):
+    """
+    Раскрывает ссылку на коллегию в разметке: имя и адрес сайта вместо голого @id.
+
+    Полное описание организации лежит только на главной, а поисковик разбирает
+    каждую страницу отдельно: без имени автор статьи и место работы адвоката
+    для него пусты. Раскрытый объект шаблону уже не соответствует, поэтому
+    повторная сборка ничего не меняет.
+    """
+    if str(rel) == "index.html":
+        return page
+    full = json.dumps(ORG_FULL, ensure_ascii=False)
+    return ORG_REF.sub(lambda _m: full, page)
+
+
+def set_team_schema(page, lawyers):
+    """
+    Разметка team.html: все адвокаты из данных, с теми же @id, что на их
+    страницах. Раньше здесь были трое с отдельными идентификаторами, и один
+    человек описывался на сайте как два разных.
+    """
+    graph = [{
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "Главная", "item": f"{SITE}/"},
+            {"@type": "ListItem", "position": 2, "name": "Партнёры", "item": f"{SITE}/team.html"},
+        ],
+    }]
+    for l in lawyers:
+        url = f'{SITE}/team/{l["slug"]}.html'
+        person = {"@type": "Person", "@id": f"{url}#person", "url": url, "name": l["name"],
+                  "jobTitle": l.get("position"), "description": l.get("bio"), "worksFor": ORG_FULL}
+        if l.get("regNumber"):
+            person["identifier"] = f'Рег. № {l["regNumber"]}, {l.get("palata")}'
+        graph.append(person)
+    data = json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False, indent=2)
+    return re.sub(r'(<script type="application/ld\+json">).*?(</script>)',
+                  lambda m: f"{m.group(1)}\n{data}\n  {m.group(2)}", page, count=1, flags=re.S)
+
+
 def build_pages(settings, lawyers, articles, year, versions, previews):
     phone = settings.get("phone", "+7 (916) 928-65-05")
     by_slug = {l.get("slug"): l for l in lawyers}
@@ -1028,6 +1082,10 @@ def build_pages(settings, lawyers, articles, year, versions, previews):
                 "\n".join(article_card(a, r, by_slug) for a in articles),
             )
 
+        if str(rel) == "team.html":
+            page = set_team_schema(page, lawyers)
+        page = expand_org_refs(page, rel)
+
         # ?v=<хеш> у стилей и скриптов — чтобы браузер не держал старую версию
         page = stamp_assets(page, versions)
 
@@ -1126,7 +1184,23 @@ PRIORITIES = {
 }
 
 
+LASTMOD_FILE = ROOT / "data" / "lastmod.json"
+
+
+def content_hash(page):
+    """Хеш того, что видит читатель: заголовок, описание и текст <main>."""
+    head = re.findall(r'<title>.*?</title>|<meta name="description" content="[^"]*"', page, re.S)
+    main = re.search(r"<main\b.*?</main>", page, re.S)
+    text = re.sub(r"<script\b.*?</script>|<!--.*?-->|<[^>]+>", " ", main.group(0) if main else "", flags=re.S)
+    return hashlib.md5(" ".join(" ".join(head + [text]).split()).encode("utf-8")).hexdigest()[:12]
+
+
 def build_sitemap():
+    # lastmod — день, когда изменился текст страницы, а не день сборки или
+    # клонирования: Google учитывает дату, только если она правдива.
+    known = json.loads(LASTMOD_FILE.read_text(encoding="utf-8")) if LASTMOD_FILE.exists() else {}
+    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    fresh = {}
     entries = []
     for path, rel in iter_pages():
         rel_str = str(rel).replace("\\", "/")
@@ -1135,7 +1209,10 @@ def build_sitemap():
         if rel_str == "404.html" or re.search(r'<meta name="robots" content="[^"]*noindex', path.read_text(encoding="utf-8")):
             continue
         loc = SITE + "/" + ("" if rel_str == "index.html" else rel_str)
-        lastmod = datetime.fromtimestamp(path.stat().st_mtime, timezone.utc).strftime("%Y-%m-%d")
+        digest = content_hash(path.read_text(encoding="utf-8"))
+        prev = known.get(rel_str) or {}
+        lastmod = prev["date"] if prev.get("hash") == digest else today
+        fresh[rel_str] = {"date": lastmod, "hash": digest}
 
         if rel.parts[0] == "articles" and len(rel.parts) > 1:
             priority, freq = "0.6", "yearly"
@@ -1163,6 +1240,8 @@ def build_sitemap():
         lines.append("  </url>")
     lines.append("</urlset>")
 
+    LASTMOD_FILE.write_text(json.dumps(fresh, ensure_ascii=False, indent=1, sort_keys=True) + "\n",
+                            encoding="utf-8")
     (ROOT / "sitemap.xml").write_text("\n".join(lines) + "\n", encoding="utf-8")
     return len(entries)
 

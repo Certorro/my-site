@@ -2291,3 +2291,7 @@ html { font-size: clamp(1rem, 0.625rem + 0.5vw, 1.15rem); }
 .article-related { margin: 0 0 1.25rem 1.2rem; }
 .article-related li { list-style: disc; margin: .35rem 0; }
 .article-related a { color: var(--gold); text-decoration: underline; text-underline-offset: 2px; }
+
+/* Теги услуг, ведущие на страницы практики */
+a.service-tag { color: var(--ink); text-decoration: none; transition: border-color var(--transition), color var(--transition); }
+a.service-tag:hover { border-color: var(--gold); color: var(--gold); }
