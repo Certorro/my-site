@@ -1,0 +1,150 @@
+{
+ "about.html": {
+  "date": "2026-10-26",
+  "hash": "a5b50c4a1558"
+ },
+ "articles.html": {
+  "date": "2026-12-23",
+  "hash": "9f6c4cdb3767"
+ },
+ "articles/advokatskaya-gazeta-advokatura.html": {
+  "date": "2026-12-23",
+  "hash": "f6dca790aae7"
+ },
+ "articles/advokatskaya-tayna.html": {
+  "date": "2026-12-23",
+  "hash": "53bc9e3d9150"
+ },
+ "articles/akkumulyatory-minoborony-moshennichestvo-2023.html": {
+  "date": "2026-12-23",
+  "hash": "a1e046180faa"
+ },
+ "articles/delo-misyurinoy-vrach-gematolog-2018.html": {
+  "date": "2026-12-23",
+  "hash": "cc19e33e11b2"
+ },
+ "articles/fsb-vzyatka-batareya-roskosmosa-2018-2025.html": {
+  "date": "2026-12-23",
+  "hash": "e38de6bacda2"
+ },
+ "articles/gelentwagen-yanukovicha-moskva-2015.html": {
+  "date": "2026-12-23",
+  "hash": "262d8413a41d"
+ },
+ "articles/liberalnaya-rossiya-ugolovnoe-delo-2003.html": {
+  "date": "2026-12-23",
+  "hash": "c9f440da58b0"
+ },
+ "articles/mayning-ferma-restoran-moskva-2019.html": {
+  "date": "2026-12-23",
+  "hash": "119b2fa8b3d2"
+ },
+ "articles/mediatsiya-v-sporakh.html": {
+  "date": "2026-12-23",
+  "hash": "e1205852cffc"
+ },
+ "articles/nezakonnoe-uvolneniye.html": {
+  "date": "2026-12-23",
+  "hash": "a383f56e83d3"
+ },
+ "articles/osparivaniye-zaveshchaniya.html": {
+  "date": "2026-12-23",
+  "hash": "76e5a22f57f6"
+ },
+ "articles/pensionnoe-delo-pfr-2019-2025.html": {
+  "date": "2026-12-23",
+  "hash": "203b12888c40"
+ },
+ "articles/prava-uchastnika-dolevogo-stroitelstva.html": {
+  "date": "2026-12-23",
+  "hash": "b6d444bcad8c"
+ },
+ "articles/prezumptsiya-nevinovnosti.html": {
+  "date": "2026-12-23",
+  "hash": "9fb0fb86c563"
+ },
+ "articles/razdel-imushhestva-pri-razvode.html": {
+  "date": "2026-12-23",
+  "hash": "53d1cf421ba2"
+ },
+ "articles/subsidiarnaya-otvetstvennost.html": {
+  "date": "2026-12-23",
+  "hash": "84751458d178"
+ },
+ "articles/ubiystvo-markelova-baborovoy-2009.html": {
+  "date": "2026-12-23",
+  "hash": "7fcf0a2cbfb8"
+ },
+ "articles/vostochny-kosmodrom-khishcheniya-2015.html": {
+  "date": "2026-12-23",
+  "hash": "160d739fbb6c"
+ },
+ "articles/zashhita-prav-podozrevaemogo.html": {
+  "date": "2026-12-23",
+  "hash": "1df2a83d32a2"
+ },
+ "contact.html": {
+  "date": "2026-12-23",
+  "hash": "5d8a0a531e6c"
+ },
+ "index.html": {
+  "date": "2026-12-23",
+  "hash": "0778ecdc858a"
+ },
+ "services.html": {
+  "date": "2026-11-02",
+  "hash": "f6c79008090b"
+ },
+ "team.html": {
+  "date": "2026-10-26",
+  "hash": "74b65766e0da"
+ },
+ "team/aksyonova-viktoria-vyacheslavna.html": {
+  "date": "2026-11-11",
+  "hash": "2d1b73f958a0"
+ },
+ "team/gontarenko-ivanna-ivanovna.html": {
+  "date": "2026-11-11",
+  "hash": "3b1b2b5e78bc"
+ },
+ "team/kovko-alexandr-nikilaevich.html": {
+  "date": "2026-11-11",
+  "hash": "35f810916925"
+ },
+ "team/samokhin-vladimir-nikolaevich.html": {
+  "date": "2026-11-11",
+  "hash": "c5d61e820730"
+ },
+ "team/skriplev-evgeniy-vladimirovich.html": {
+  "date": "2026-11-11",
+  "hash": "f50f1e6c466a"
+ },
+ "team/solopova-elena-nikolaevna.html": {
+  "date": "2026-11-11",
+  "hash": "0f5e441c1d96"
+ },
+ "ugolovnye-dela.html": {
+  "date": "2026-12-29",
+  "hash": "54ea2bb9be10"
+ },
+ "ugolovnye-dela/apellyaciya.html": {
+  "date": "2026-12-29",
+  "hash": "bd9a8e873dfb"
+ },
+ "ugolovnye-dela/ekonomicheskie.html": {
+  "date": "2026-12-29",
+  "hash": "a782d908173f"
+ },
+ "ugolovnye-dela/mera-presecheniya.html": {
+  "date": "2026-12-29",
+  "hash": "08acaab6abdb"
+ },
+ "ugolovnye-dela/obysk.html": {
+  "date": "2026-12-29",
+  "hash": "1ce31b94bf73"
+ },
+ "ugolovnye-dela/zaderzhanie.html": {
+  "date": "2026-12-29",
+  "hash": "fedbda6e65f0"
+ }
+}
